@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Мой план дня</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #EDF6FF;
+    --card: #FFFFFF;
+    --ink: #26264A;
+    --ink-soft: #5B5B82;
+    --blue: #3AA6FF;
+    --blue-bg: #E4F3FF;
+    --green: #34C97A;
+    --green-bg: #E3FBEE;
+    --purple: #9B6BFF;
+    --purple-bg: #F1EBFF;
+    --coral: #FF6B6B;
+    --coral-bg: #FFEAEA;
+    --sun: #FFC93C;
+    --radius-lg: 26px;
+    --radius-md: 16px;
+  }
+
+  *{box-sizing:border-box;}
+
+  html,body{
+    margin:0;
+    padding:0;
+    background: var(--bg);
+    background-image:
+      radial-gradient(circle at 8% 12%, rgba(255,201,60,0.18) 0, transparent 40%),
+      radial-gradient(circle at 92% 8%, rgba(155,107,255,0.14) 0, transparent 38%),
+      radial-gradient(circle at 85% 90%, rgba(52,201,122,0.14) 0, transparent 42%);
+    color: var(--ink);
+    font-family: 'Nunito', sans-serif;
+    min-height:100vh;
+  }
+
+  h1,h2,h3, .display{
+    font-family: 'Baloo 2', sans-serif;
+    margin:0;
+  }
+
+  .wrap{
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 28px 20px 80px;
+  }
+
+  /* ---------- Header ---------- */
+  header{
+    display:flex;
+    align-items:center;
+    gap:18px;
+    margin-bottom: 26px;
+  }
+  .owl-badge{
+    width:76px; height:76px; flex:none;
+    border-radius: 50%;
+    background: linear-gradient(160deg, var(--sun), #FFAA3C);
+    display:flex; align-items:center; justify-content:center;
+    font-size:38px;
+    box-shadow: 0 8px 18px rgba(255,170,60,0.35);
+  }
+  header h1{
+    font-size: clamp(26px, 5vw, 34px);
+    font-weight:800;
+    color: var(--ink);
+    line-height:1.1;
+  }
+  header p{
+    margin: 6px 0 0;
+    color: var(--ink-soft);
+    font-size:15px;
+    max-width: 46ch;
+  }
+
+  /* ---------- Owl speech bubble ---------- */
+  .bubble{
+    background: var(--card);
+    border-radius: var(--radius-lg);
+    padding: 16px 20px;
+    margin-bottom: 30px;
+    box-shadow: 0 10px 28px rgba(38,38,74,0.07);
+    position:relative;
+    display:flex;
+    gap:14px;
+    align-items:flex-start;
+  }
+  .bubble .icon{ font-size:26px; flex:none; }
+  .bubble p{ margin:0; font-size:15.5px; line-height:1.5; color: var(--ink); }
+  .bubble strong{ color: var(--purple); }
+
+  /* ---------- Cards / sections ---------- */
+  section{
+    background: var(--card);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    margin-bottom: 26px;
+    box-shadow: 0 10px 28px rgba(38,38,74,0.06);
+  }
+  section > h2{
+    font-size: 21px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  section > .sub{
+    color: var(--ink-soft);
+    font-size: 14px;
+    margin-bottom: 18px;
+  }
+
+  /* ---------- Category chips ---------- */
+  .cat-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    margin-bottom: 18px;
+  }
+  .cat-chip{
+    border: 2px solid transparent;
+    border-radius: 999px;
+    padding: 9px 16px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    transition: transform .12s ease, border-color .12s ease;
+    color: var(--ink);
+  }
+  .cat-chip:hover{ transform: translateY(-1px); }
+  .cat-chip .dot{ width:10px; height:10px; border-radius:50%; }
+  .cat-chip[data-cat="lessons"]{ background: var(--blue-bg); }
+  .cat-chip[data-cat="rest"]{ background: var(--green-bg); }
+  .cat-chip[data-cat="hobby"]{ background: var(--purple-bg); }
+  .cat-chip[data-cat="chores"]{ background: var(--coral-bg); }
+  .cat-chip[data-cat="lessons"] .dot{ background: var(--blue); }
+  .cat-chip[data-cat="rest"] .dot{ background: var(--green); }
+  .cat-chip[data-cat="hobby"] .dot{ background: var(--purple); }
+  .cat-chip[data-cat="chores"] .dot{ background: var(--coral); }
+  .cat-chip.active{ border-color: var(--ink); }
+
+  /* ---------- Form ---------- */
+  .form-grid{
+    display:grid;
+    grid-template-columns: 1.4fr 1fr 1fr auto;
+    gap: 12px;
+    align-items:end;
+  }
+  @media (max-width: 620px){
+    .form-grid{ grid-template-columns: 1fr 1fr; }
+  }
+  .field label{
+    display:block;
+    font-size: 12.5px;
+    font-weight:700;
+    color: var(--ink-soft);
+    margin-bottom: 5px;
+  }
+  .field input{
+    width:100%;
+    border: 2px solid #E6E9F5;
+    border-radius: var(--radius-md);
+    padding: 10px 12px;
+    font-family:'Nunito',sans-serif;
+    font-size:15px;
+    color: var(--ink);
+    background: #FBFCFF;
+  }
+  .field input:focus{ outline:none; border-color: var(--blue); }
+
+  .btn-add{
+    background: var(--ink);
+    color:#fff;
+    border:none;
+    border-radius: var(--radius-md);
+    padding: 11px 20px;
+    font-family:'Baloo 2', sans-serif;
+    font-weight:700;
+    font-size:15px;
+    cursor:pointer;
+    white-space:nowrap;
+  }
+  .btn-add:hover{ background:#3a3a68; }
+
+  .quick-row{
+    margin-top:18px;
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+  .quick-chip{
+    border: none;
+    border-radius: 999px;
+    padding: 7px 14px;
+    font-size: 13px;
+    font-weight:700;
+    cursor:pointer;
+    color: var(--ink);
+    background: #F1F2FA;
+  }
+  .quick-chip:hover{ background:#E5E7F5; }
+
+  /* ---------- Timeline ---------- */
+  .timeline-shell{
+    display:grid;
+    grid-template-columns: 46px 1fr;
+    gap: 0;
+  }
+  .hours{
+    position:relative;
+  }
+  .hour-label{
+    position:absolute;
+    left:0;
+    transform: translateY(-50%);
+    font-size:12px;
+    font-weight:700;
+    color: var(--ink-soft);
+  }
+  .track{
+    position:relative;
+    border-left: 2px solid #E6E9F5;
+    padding-left: 16px;
+  }
+  .gridline{
+    position:absolute;
+    left:0; right:0;
+    border-top: 1px dashed #E6E9F5;
+  }
+  .block{
+    position:absolute;
+    left:16px; right:6px;
+    border-radius: 12px;
+    padding: 6px 12px;
+    color:#fff;
+    font-weight:700;
+    font-size:13px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+    min-height: 22px;
+    overflow:hidden;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+  }
+  .block .t{ opacity:.85; font-size:11.5px; font-weight:700; white-space:nowrap; }
+  .block button{
+    background: rgba(255,255,255,0.3);
+    border:none;
+    color:#fff;
+    width:20px; height:20px;
+    border-radius:50%;
+    cursor:pointer;
+    flex:none;
+    font-size:13px;
+    line-height:1;
+  }
+  .block.lessons{ background: var(--blue); }
+  .block.rest{ background: var(--green); }
+  .block.hobby{ background: var(--purple); }
+  .block.chores{ background: var(--coral); }
+
+  .empty-note{
+    color: var(--ink-soft);
+    font-size:14px;
+    padding: 30px 0;
+    text-align:center;
+  }
+
+  /* ---------- Stats ---------- */
+  .stat-bar{
+    display:flex;
+    height: 34px;
+    border-radius: 999px;
+    overflow:hidden;
+    background:#F1F2FA;
+    margin-bottom:16px;
+  }
+  .stat-bar span{ height:100%; }
+  .stat-bar .lessons{ background: var(--blue); }
+  .stat-bar .rest{ background: var(--green); }
+  .stat-bar .hobby{ background: var(--purple); }
+  .stat-bar .chores{ background: var(--coral); }
+
+  .legend{
+    display:flex;
+    flex-wrap:wrap;
+    gap: 16px;
+  }
+  .legend-item{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-size:14px;
+    font-weight:700;
+  }
+  .legend-item .dot{ width:12px; height:12px; border-radius:50%; }
+  .legend-item .dot.lessons{ background: var(--blue); }
+  .legend-item .dot.rest{ background: var(--green); }
+  .legend-item .dot.hobby{ background: var(--purple); }
+  .legend-item .dot.chores{ background: var(--coral); }
+  .legend-item .val{ color: var(--ink-soft); font-weight:600; }
+
+  .balance-msg{
+    margin-top:18px;
+    background: var(--purple-bg);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+    font-size: 14.5px;
+    color: var(--ink);
+    line-height:1.5;
+  }
+
+  /* ---------- Tips ---------- */
+  .tips-grid{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  @media (max-width:620px){ .tips-grid{ grid-template-columns: 1fr; } }
+  .tip{
+    background: #FBFCFF;
+    border: 2px solid #EEF0FA;
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+    display:flex;
+    gap:12px;
+  }
+  .tip .ico{ font-size:22px; flex:none; }
+  .tip p{ margin:0; font-size:14px; line-height:1.5; color: var(--ink); }
+
+  footer{
+    text-align:center;
+    color: var(--ink-soft);
+    font-size:13px;
+    padding-top: 10px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="owl-badge">🦉</div>
+    <div>
+      <h1>Мой план дня</h1>
+      <p>Разложи уроки, отдых и дела по своим местам — сова Пух подскажет, если что-то забыто.</p>
+    </div>
+  </header>
+
+  <div class="bubble">
+    <div class="icon">💬</div>
+    <p id="owlText">Привет! Я Пух. Добавляй свои дела в список ниже, а я покажу, как они распределились по дню.</p>
+  </div>
+
+  <section>
+    <h2>Добавь дело</h2>
+    <div class="sub">Выбери вид дела, впиши название, время начала и сколько минут оно займёт.</div>
+
+    <div class="cat-row" id="catRow">
+      <button class="cat-chip active" data-cat="lessons"><span class="dot"></span>Уроки и домашка</button>
+      <button class="cat-chip" data-cat="rest"><span class="dot"></span>Отдых и игры</button>
+      <button class="cat-chip" data-cat="hobby"><span class="dot"></span>Кружки и хобби</button>
+      <button class="cat-chip" data-cat="chores"><span class="dot"></span>Дела по дому</button>
+    </div>
+
+    <div class="form-grid">
+      <div class="field">
+        <label for="actName">Название дела</label>
+        <input type="text" id="actName" placeholder="Например: Математика" maxlength="40">
+      </div>
+      <div class="field">
+        <label for="actStart">Начало</label>
+        <input type="time" id="actStart" value="08:00">
+      </div>
+      <div class="field">
+        <label for="actDur">Минут</label>
+        <input type="number" id="actDur" value="40" min="5" max="480" step="5">
+      </div>
+      <button class="btn-add" id="addBtn">Добавить</button>
+    </div>
+
+    <div class="quick-row" id="quickRow"></div>
+  </section>
+
+  <section>
+    <h2>Твой день с 7:00 до 22:00</h2>
+    <div class="sub">Цветные полоски — это твои дела. Пустые места — свободное время.</div>
+    <div class="timeline-shell">
+      <div class="hours" id="hours"></div>
+      <div class="track" id="track">
+        <div class="empty-note" id="emptyNote">Пока здесь пусто — добавь первое дело выше 🌤️</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Куда уходит время</h2>
+    <div class="sub">Общая картина по всем добавленным делам.</div>
+    <div class="stat-bar" id="statBar"></div>
+    <div class="legend" id="legend"></div>
+    <div class="balance-msg" id="balanceMsg"></div>
+  </section>
+
+  <section>
+    <h2>Советы от Пуха</h2>
+    <div class="tips-grid">
+      <div class="tip"><div class="ico">⏱️</div><p>После 30–40 минут уроков сделай перерыв на 5–10 минут: потянись и попей воды.</p></div>
+      <div class="tip"><div class="ico">😴</div><p>Ученику 4 класса нужно спать 9–10 часов — планируй отбой пораньше.</p></div>
+      <div class="tip"><div class="ico">🌳</div><p>Погуляй хотя бы полчаса на улице, даже если уроков много.</p></div>
+      <div class="tip"><div class="ico">🧺</div><p>Домашние дела проще делать в одно и то же время каждый день.</p></div>
+    </div>
+  </section>
+
+  <footer>Сделано специально для тебя — планируй свой день сам 🌈</footer>
+</div>
+
+<script>
+  const CATS = {
+    lessons: { label: "Уроки и домашка", color: "var(--blue)" },
+    rest:    { label: "Отдых и игры",    color: "var(--green)" },
+    hobby:   { label: "Кружки и хобби",  color: "var(--purple)" },
+    chores:  { label: "Дела по дому",    color: "var(--coral)" }
+  };
+
+  const QUICK_ITEMS = [
+    { name: "Уроки в школе", cat: "lessons", start: "08:30", dur: 240 },
+    { name: "Домашка по математике", cat: "lessons", start: "15:00", dur: 40 },
+    { name: "Прогулка во дворе", cat: "rest", start: "16:00", dur: 40 },
+    { name: "Компьютер / игры", cat: "rest", start: "18:30", dur: 40 },
+    { name: "Кружок рисования", cat: "hobby", start: "17:00", dur: 60 },
+    { name: "Уборка в комнате", cat: "chores", start: "19:15", dur: 15 }
+  ];
+
+  let activities = [];
+  let selectedCat = "lessons";
+  let idCounter = 1;
+
+  const DAY_START = 7 * 60;   // minutes
+  const DAY_END = 22 * 60;
+  const DAY_SPAN = DAY_END - DAY_START;
+
+  // ---- category chip selection ----
+  document.getElementById('catRow').addEventListener('click', (e) => {
+    const chip = e.target.closest('.cat-chip');
+    if (!chip) return;
+    document.querySelectorAll('.cat-chip').forEach(c => c.classList.remove('active'));
+    chip.classList.add('active');
+    selectedCat = chip.dataset.cat;
+  });
+
+  // ---- quick add chips ----
+  const quickRow = document.getElementById('quickRow');
+  QUICK_ITEMS.forEach(item => {
+    const b = document.createElement('button');
+    b.className = 'quick-chip';
+    b.textContent = '+ ' + item.name;
+    b.addEventListener('click', () => addActivity(item.name, item.cat, item.start, item.dur));
+    quickRow.appendChild(b);
+  });
+
+  // ---- add button ----
+  document.getElementById('addBtn').addEventListener('click', () => {
+    const name = document.getElementById('actName').value.trim();
+    const start = document.getElementById('actStart').value;
+    const dur = parseInt(document.getElementById('actDur').value, 10);
+    if (!name || !start || !dur || dur <= 0) {
+      setOwlText("Впиши название дела, время начала и сколько это займёт минут — и жми «Добавить».");
+      return;
+    }
+    addActivity(name, selectedCat, start, dur);
+    document.getElementById('actName').value = '';
+  });
+
+  function addActivity(name, cat, start, dur) {
+    activities.push({ id: idCounter++, name, cat, start, dur });
+    render();
+  }
+
+  function removeActivity(id) {
+    activities = activities.filter(a => a.id !== id);
+    render();
+  }
+
+  function setOwlText(text) {
+    document.getElementById('owlText').innerHTML = text;
+  }
+
+  function timeToMinutes(t) {
+    const [h, m] = t.split(':').map(Number);
+    return h * 60 + m;
+  }
+
+  function minutesToTime(mins) {
+    const h = Math.floor(mins / 60) % 24;
+    const m = mins % 60;
+    return String(h).padStart(2,'0') + ':' + String(m).padStart(2,'0');
+  }
+
+  // ---- build hour ruler ----
+  function buildHours() {
+    const hoursEl = document.getElementById('hours');
+    hoursEl.innerHTML = '';
+    hoursEl.style.height = '820px';
+    for (let h = 7; h <= 22; h++) {
+      const pct = ((h*60 - DAY_START) / DAY_SPAN) * 100;
+      const lab = document.createElement('div');
+      lab.className = 'hour-label';
+      lab.style.top = pct + '%';
+      lab.textContent = h + ':00';
+      hoursEl.appendChild(lab);
+    }
+  }
+
+  // ---- render timeline ----
+  function renderTimeline() {
+    const track = document.getElementById('track');
+    const TRACK_HEIGHT = 820;
+    track.style.height = TRACK_HEIGHT + 'px';
+    track.innerHTML = '';
+
+    // gridlines
+    for (let h = 7; h <= 22; h++) {
+      const pct = ((h*60 - DAY_START) / DAY_SPAN) * 100;
+      const line = document.createElement('div');
+      line.className = 'gridline';
+      line.style.top = pct + '%';
+      track.appendChild(line);
+    }
+
+    if (activities.length === 0) {
+      const note = document.createElement('div');
+      note.className = 'empty-note';
+      note.textContent = 'Пока здесь пусто — добавь первое дело выше 🌤️';
+      track.appendChild(note);
+      return;
+    }
+
+    activities.slice().sort((a,b) => timeToMinutes(a.start) - timeToMinutes(b.start)).forEach(a => {
+      let startMin = timeToMinutes(a.start);
+      let endMin = startMin + a.dur;
+      const clampedStart = Math.max(startMin, DAY_START);
+      const clampedEnd = Math.min(endMin, DAY_END);
+      if (clampedEnd <= DAY_START || clampedStart >= DAY_END) return;
+
+      const topPct = ((clampedStart - DAY_START) / DAY_SPAN) * 100;
+      const heightPct = ((clampedEnd - clampedStart) / DAY_SPAN) * 100;
+
+      const block = document.createElement('div');
+      block.className = 'block ' + a.cat;
+      block.style.top = topPct + '%';
+      block.style.height = Math.max(heightPct, 2.2) + '%';
+
+      const label = document.createElement('div');
+      label.textContent = a.name;
+      label.style.overflow = 'hidden';
+      label.style.textOverflow = 'ellipsis';
+      label.style.whiteSpace = 'nowrap';
+
+      const right = document.createElement('div');
+      right.style.display = 'flex';
+      right.style.alignItems = 'center';
+      right.style.gap = '8px';
+      right.style.flex = 'none';
+
+      const time = document.createElement('span');
+      time.className = 't';
+      time.textContent = a.start + ' · ' + a.dur + ' мин';
+
+      const del = document.createElement('button');
+      del.textContent = '×';
+      del.title = 'Удалить';
+      del.addEventListener('click', () => removeActivity(a.id));
+
+      right.appendChild(time);
+      right.appendChild(del);
+      block.appendChild(label);
+      block.appendChild(right);
+      track.appendChild(block);
+    });
+  }
+
+  // ---- render stats ----
+  function renderStats() {
+    const totals = { lessons: 0, rest: 0, hobby: 0, chores: 0 };
+    activities.forEach(a => totals[a.cat] += a.dur);
+    const grandTotal = Object.values(totals).reduce((s,v) => s+v, 0);
+
+    const bar = document.getElementById('statBar');
+    const legend = document.getElementById('legend');
+    bar.innerHTML = '';
+    legend.innerHTML = '';
+
+    if (grandTotal === 0) {
+      bar.style.opacity = 0.4;
+      document.getElementById('balanceMsg').textContent =
+        'Как только добавишь дела, здесь появится картинка того, на что уходит день.';
+      return;
+    }
+    bar.style.opacity = 1;
+
+    Object.keys(CATS).forEach(cat => {
+      if (totals[cat] <= 0) return;
+      const pct = (totals[cat] / grandTotal) * 100;
+      const seg = document.createElement('span');
+      seg.className = cat;
+      seg.style.width = pct + '%';
+      bar.appendChild(seg);
+
+      const item = document.createElement('div');
+      item.className = 'legend-item';
+      const hours = (totals[cat] / 60).toFixed(1).replace('.0','');
+      item.innerHTML = `<span class="dot ${cat}"></span>${CATS[cat].label} <span class="val">· ${hours} ч (${Math.round(pct)}%)</span>`;
+      legend.appendChild(item);
+    });
+
+    // simple friendly balance message
+    const pctOf = (cat) => totals[cat] / grandTotal;
+    let msg = '';
+    if (pctOf('lessons') > 0.6) {
+      msg = 'Уроков и домашки получилось довольно много. Не забудь оставить время на отдых и прогулку — мозгу тоже нужна пауза.';
+    } else if (pctOf('rest') > 0.6) {
+      msg = 'Отдыха сегодня много! Проверь, осталось ли время на уроки и домашние дела.';
+    } else if (totals.rest === 0 && grandTotal > 60) {
+      msg = 'В плане пока нет отдыха. Добавь хотя бы прогулку или игру — так день будет приятнее.';
+    } else {
+      msg = 'Похоже на неплохой баланс: в дне есть и уроки, и отдых. Продолжай в том же духе!';
+    }
+    document.getElementById('balanceMsg').textContent = msg;
+    setOwlText(activities.length + ' ' + pluralDela(activities.length) + ' в плане. ' + msg);
+  }
+
+  function pluralDela(n) {
+    const mod10 = n % 10, mod100 = n % 100;
+    if (mod10 === 1 && mod100 !== 11) return 'дело';
+    if ([2,3,4].includes(mod10) && ![12,13,14].includes(mod100)) return 'дела';
+    return 'дел';
+  }
+
+  function render() {
+    renderTimeline();
+    renderStats();
+  }
+
+  buildHours();
+  render();
+</script>
+</body>
+</html>
